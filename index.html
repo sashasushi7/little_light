@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!--
+  LITTLE LIGHT
+
+  index.html = the STRUCTURE (what is on each page)
+  style.css  = the LOOK (colours, fonts, the "pin" boxes)
+  quotes.js  = the QUOTE LIBRARY (about 120 quotes, already sorted by feeling)
+  app.js     = the BEHAVIOUR (what happens when you tap things)
+
+  The app has 4 main pages, one for each button in the bottom bar:
+    Discover   = browse quotes like Pinterest
+    Journal    = mood check-in, journal and to-do list
+    Feel better = tell the app how you feel and get matching quotes
+    Me         = your favourites, your own quotes and your companion
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Light</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- These lines let the app be installed on a phone's home screen -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#fdf3ea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Little Light">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+</head>
+<body>
+
+  <header class="top-bar">
+    <h1 class="logo">Little Light</h1>
+    <button class="help-button" data-go="help">Need help now?</button>
+  </header>
+
+  <main>
+
+    <!-- ================= DISCOVER (the home page) ================= -->
+    <section id="discover" class="screen active">
+      <p class="greeting" id="greeting">Good morning ☀️</p>
+      <h2 class="page-title">Quotes to lift you up</h2>
+
+      <!-- Filter chips: tap one to only see quotes for that feeling -->
+      <div class="chips scroll-row" id="discover-filters">
+        <button data-filter="all" class="selected">✨ All</button>
+        <button data-filter="happy">Happy</button>
+        <button data-filter="sad">Sad</button>
+        <button data-filter="anxious">Worried</button>
+        <button data-filter="stressed">Stressed</button>
+        <button data-filter="unmotivated">Unmotivated</button>
+        <button data-filter="lonely">Lonely</button>
+        <button data-filter="angry">Angry</button>
+        <button data-filter="mine">My own</button>
+      </div>
+
+      <div class="row-buttons">
+        <button class="pill" id="shuffle">🔀 Shuffle</button>
+        <button class="pill" data-go="me">＋ Add a quote</button>
+      </div>
+
+      <!-- The quote "pins" are put in here by app.js -->
+      <div class="pin-board" id="discover-board"></div>
+    </section>
+
+    <!-- ================= JOURNAL ================= -->
+    <section id="journal" class="screen">
+      <div class="companion-card">
+        <div id="companion-pic"></div>
+        <p id="companion-says">Hi! How are you today?</p>
+      </div>
+
+      <div class="card">
+        <h3>My emotions today</h3>
+        <p class="hint">Drag each bar up or down to show how much you feel it.</p>
+        <div class="emotion-bars" id="emotion-bars"></div>
+        <div id="heavy-note" class="gentle-note hidden">
+          That sounds like a lot to carry today. 💛
+          <button class="link-button" data-go="help">Ways to feel supported</button>
+        </div>
+        <p class="hint">Your last 7 days</p>
+        <div class="week" id="week"></div>
+      </div>
+
+      <div class="card">
+        <h3>To do today</h3>
+        <div class="todo-add">
+          <input id="todo-text" placeholder="Add something small…">
+          <button id="add-todo" class="round-button">＋</button>
+        </div>
+        <ul id="todo-list"></ul>
+      </div>
+
+      <div class="card">
+        <h3>What am I grateful for?</h3>
+        <div class="todo-add">
+          <input id="grateful-text" placeholder="Something I am grateful for…">
+          <button id="add-grateful" class="round-button">＋</button>
+        </div>
+        <ul id="grateful-list"></ul>
+      </div>
+
+
+      <div class="card">
+        <h3>Dear diary…</h3>
+        <p class="hint">🔒 Only saved on this device. Nobody else can see it.</p>
+        <textarea id="journal-text" rows="5" placeholder="What's on your mind today?"></textarea>
+        <button class="big-button" id="save-entry">Save entry</button>
+        <div id="journal-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= FEEL BETTER (the questionnaire) ================= -->
+    <section id="feelings" class="screen">
+      <h2 class="page-title">How are you feeling?</h2>
+
+      <div class="card">
+        <p class="question">1. Which word fits best?</p>
+        <div class="chips" id="feeling-chips">
+          <button data-feeling="sad">Sad</button>
+          <button data-feeling="anxious">Worried</button>
+          <button data-feeling="stressed">Stressed</button>
+          <button data-feeling="unmotivated">Unmotivated</button>
+          <button data-feeling="lonely">Lonely</button>
+          <button data-feeling="angry">Angry</button>
+          <button data-feeling="happy">Happy</button>
+        </div>
+
+        <p class="question">2. How strong is the feeling?</p>
+        <input type="range" id="strength" min="1" max="5" value="3">
+        <div class="range-labels"><span>a little</span><span>a lot</span></div>
+
+        <p class="question">3. What's worrying you most?</p>
+        <div class="chips" id="topic-chips">
+          <button data-topic="school">School</button>
+          <button data-topic="friends">Friends</button>
+          <button data-topic="family">Family</button>
+          <button data-topic="myself">Myself</button>
+          <button data-topic="future">The future</button>
+          <button data-topic="unsure">Not sure</button>
+        </div>
+
+        <button class="big-button" id="show-quotes">Show my quotes</button>
+      </div>
+
+      <div id="results" class="hidden">
+        <h2 class="page-title" id="results-title">For you, right now</h2>
+        <div id="low-mood-note" class="gentle-note hidden">
+          It sounds like things feel really heavy right now. You don't have to go through it alone.
+          <button class="link-button" data-go="help">See ways to get support</button>
+        </div>
+        <div class="pin-board" id="results-board"></div>
+      </div>
+    </section>
+
+    <!-- ================= ME (favourites, own quotes, companion) ================= -->
+    <section id="me" class="screen">
+      <h2 class="page-title">My favourites</h2>
+      <p class="hint">Tap the 🤍 on any quote to save it here.</p>
+      <div class="pin-board" id="favourites-board"></div>
+
+      <div class="card" id="add-quote-card">
+        <h3>Add your own quote</h3>
+        <textarea id="new-quote-text" rows="3" placeholder="Type, paste or drag a quote here"></textarea>
+        <input id="new-quote-author" placeholder="Who said it? (optional)">
+        <p class="hint">How does it make you feel better?</p>
+        <div class="chips" id="new-quote-feelings">
+          <button data-feeling="sad">When I'm sad</button>
+          <button data-feeling="anxious">Worried</button>
+          <button data-feeling="stressed">Stressed</button>
+          <button data-feeling="unmotivated">Unmotivated</button>
+          <button data-feeling="lonely">Lonely</button>
+          <button data-feeling="angry">Angry</button>
+          <button data-feeling="happy">Happy days</button>
+        </div>
+        <button class="big-button" id="add-quote">Save my quote</button>
+      </div>
+
+      <h2 class="page-title">My companion</h2>
+      <div id="companion-list"></div>
+    </section>
+
+    <!-- ================= HELP ================= -->
+    <section id="help" class="screen">
+      <h2 class="page-title">You matter 💛</h2>
+      <p>If you feel very low, or have thoughts of hurting yourself, please reach out to someone now.</p>
+
+      <div class="card urgent">
+        <strong>In danger right now?</strong>
+        Call your local emergency number:
+        <b>112</b> (Europe), <b>999</b> (UK), <b>911</b> (US/Canada).
+      </div>
+      <div class="card">
+        <strong>Talk to someone, free and confidential</strong>
+        <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>
+        lists free helplines in your country, by phone, text or chat.
+      </div>
+      <div class="card">
+        <strong>Tell someone you trust</strong>
+        A parent, friend, teacher, school counsellor or doctor. You could just say:
+        "I'm not feeling okay and I need to talk."
+      </div>
+      <div class="card">
+        <strong>Breathe with me</strong>
+        <div class="breath-circle" id="breath-circle">Breathe in</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pop-up sheet for choosing how a quote makes you feel -->
+  <div id="tag-sheet" class="sheet hidden">
+    <div class="sheet-box">
+      <p class="sheet-quote" id="tag-quote"></p>
+      <p class="hint">This quote helps me when I feel…</p>
+      <div class="chips" id="tag-chips">
+        <button data-feeling="sad">Sad</button>
+        <button data-feeling="anxious">Worried</button>
+        <button data-feeling="stressed">Stressed</button>
+        <button data-feeling="unmotivated">Unmotivated</button>
+        <button data-feeling="lonely">Lonely</button>
+        <button data-feeling="angry">Angry</button>
+        <button data-feeling="happy">Happy</button>
+      </div>
+      <button class="big-button" id="tag-done">Done</button>
+    </div>
+  </div>
+
+  <!-- Bottom navigation bar -->
+  <nav class="bottom-nav">
+    <button data-go="discover">✨<span>Discover</span></button>
+    <button data-go="journal">📓<span>Journal</span></button>
+    <button data-go="feelings">💭<span>Feel better</span></button>
+    <button data-go="me">🐾<span>Me</span></button>
+  </nav>
+
+  <script src="quotes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

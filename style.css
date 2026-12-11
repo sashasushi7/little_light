@@ -1,0 +1,248 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500;1,600&family=Indie+Flower&family=Quicksand:wght@400;500;600;700&display=swap");
+/* ---------- Colours: change these to change the whole app ---------- */
+:root {
+  --cream: #fdf3ea;      /* page background */
+  --card: rgba(255, 255, 255, 0.72);  /* see-through white cards */
+  --text: #3d3140;
+  --muted: #8e8191;
+  --accent: #e2678a;     /* main pink */
+  --accent-soft: #ffe1e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Quicksand", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--cream);
+  padding-bottom: 90px;   /* room for the bottom bar */
+  min-height: 100vh;
+}
+
+/* The colourful blurry background, made of 5 soft circles of colour.
+   that is fixed whyle i scroll*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 15% 10%, #ffc7b8 0%, transparent 35%),
+    radial-gradient(circle at 85% 20%, #ffe89a 0%, transparent 35%),
+    radial-gradient(circle at 70% 60%, #c9e7ff 0%, transparent 35%),
+    radial-gradient(circle at 20% 75%, #e3d0ff 0%, transparent 38%),
+    radial-gradient(circle at 90% 95%, #c8f0d4 0%, transparent 35%),
+    var(--cream);
+  filter: blur(20px);
+}
+
+main { max-width: 1000px; margin: 0 auto; padding: 8px 16px; }
+
+/* Top bar  */
+.top-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(253, 243, 234, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* The logo text is filled with a colourful gradient */
+.logo {
+  margin: 0;
+  font-family: "Fraunces", serif;
+  font-style: italic;
+  font-size: 1.7rem;
+  background: linear-gradient(90deg, #e2678a, #f29a4a, #9a6bd8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.help-button {
+  background: #ffe3e3; color: #b23b3b; border: none;
+  border-radius: 20px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer;
+}
+
+/*  Pages */
+.screen { display: none; }
+.screen.active { display: block; animation: fade 0.3s ease; }
+.hidden { display: none !important; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+.page-title {
+  font-family: "Fraunces", serif;
+  font-size: 1.8rem;
+  margin: 8px 0 12px;
+}
+.greeting { margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+.hint { color: var(--muted); font-size: 0.9rem; }
+.question { font-weight: 700; margin-top: 18px; }
+
+/* See-through white boxes */
+.card {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 24px; padding: 16px 18px; margin: 14px 0;
+  line-height: 1.5;
+}
+.card h3 { margin: 0 0 10px; font-family: "Fraunces", serif; font-size: 1.3rem; }
+.card strong { display: block; margin-bottom: 4px; }
+.card.urgent { background: #ffe3e3; }
+
+/* Buttons and chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.scroll-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.scroll-row::-webkit-scrollbar { display: none; }
+.chips button, .pill {
+  background: var(--card); border: none; border-radius: 999px;
+  padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer;
+  white-space: nowrap; color: var(--text);
+}
+.chips button.selected { background: var(--accent); color: white; }
+.row-buttons { display: flex; gap: 8px; margin: 10px 0 4px; }
+
+.big-button {
+  display: block; width: 100%; margin-top: 16px; padding: 14px;
+  background: var(--accent); color: white; border: none; border-radius: 18px;
+  font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.link-button { background: none; border: none; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
+.round-button {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none;
+  background: var(--accent); color: white; font-size: 1.4rem; cursor: pointer;
+}
+
+textarea, input:not([type=range]) {
+  width: 100%; border: none; border-radius: 16px; padding: 12px 14px; margin-top: 8px;
+  background: rgba(255,255,255,0.9); font: inherit; color: var(--text);
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.range-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; }
+
+/* ---------- The Pinterest-style pin board ----------
+   "columns" puts the pins in columns like Pinterest:
+   2 on a phone, 3 on a tablet, 4 on a laptop. */
+.pin-board { columns: 2; column-gap: 12px; margin-top: 12px; }
+@media (min-width: 700px)  { .pin-board { columns: 3; } }
+@media (min-width: 1000px) { .pin-board { columns: 4; } }
+
+.pin {
+  break-inside: avoid;          /* don't split a pin between two columns */
+  margin-bottom: 12px;
+  border-radius: 22px;
+  padding: 18px 16px 12px;
+  box-shadow: 0 6px 18px rgba(80, 50, 70, 0.08);
+  /* --pin-bg and --pin-ink are set for each pin by app.js */
+  background: var(--pin-bg);
+  color: var(--pin-ink);
+}
+.pin p {
+   font-family: "Indie Flower", cursive;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  margin: 0 0 10px;
+}
+.pin.big p { font-size: 1.45rem; }    /* short quotes get bigger text */
+.pin small { display: none; opacity: 0.75; font-weight: 600; font-size: 0.8rem; }
+.pin-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.pin-actions button {
+  background: rgba(255,255,255,0.6); border: none; border-radius: 999px;
+  padding: 5px 10px; font: inherit; font-size: 0.8rem; font-weight: 600;
+  color: inherit; cursor: pointer;
+}
+
+.gentle-note { background: #fff4dc; border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; }
+.empty { color: var(--muted); column-span: all; }
+
+/* ---------- Journal page ---------- */
+.companion-card {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border-radius: 24px; padding: 14px 18px;
+}
+.companion-card p { margin: 0; font-size: 1.05rem; font-weight: 600; }
+#companion-pic { width: 48%; max-width: 240px; flex-shrink: 0; }
+.companion-card img { width: 100%; height: 160px; object-fit: contain; display: block; }
+.placeholder {
+  width: 90px; height: 90px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 54px; background: white; border-radius: 50%;
+}
+
+/* Emotion bars */
+.emotion-bars { display: flex; gap: 10px; margin: 6px 0 4px; }
+.emotion { flex: 1; text-align: center; }
+.bar {
+  position: relative; height: 210px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,0.9);
+  cursor: ns-resize;
+  touch-action: none;   /* stops the page scrolling while you drag a bar */
+}
+.bar-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 999px; transition: height 0.12s; }
+.bar-label {
+  position: absolute; left: 0; right: 0; bottom: 14px;
+  font-weight: 700; font-size: 0.95rem; color: var(--muted);
+  pointer-events: none;
+}
+.bar-label.on-colour { color: white; }
+.emotion-name { display: block; margin-top: 8px; font-weight: 600; }
+
+/* Last 7 days */
+.week { display: flex; gap: 6px; }
+.week > div { flex: 1; text-align: center; background: white; border-radius: 12px; padding: 8px 0 4px; }
+.week small { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+.mini { display: flex; gap: 2px; height: 32px; align-items: flex-end; justify-content: center; }
+.mini i { width: 5px; border-radius: 3px; }
+
+.todo-add { display: flex; gap: 8px; align-items: center; }
+.todo-add input { margin-top: 0; }
+#todo-list, #grateful-list { list-style: none; padding: 0; margin: 10px 0 0; }
+#todo-list li, #grateful-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #e8d9de; }
+#todo-list li.done span { text-decoration: line-through; color: var(--muted); }
+#todo-list input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+#todo-list li span, #grateful-list li span {flex: 1; }
+#todo-list li button, #grateful-list li button, .entry button { background: none; border: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 0.85rem; }
+
+.entry { background: white; border-radius: 16px; padding: 12px; margin-top: 12px; }
+.entry small { color: var(--muted); }
+.entry p { white-space: pre-wrap; margin: 6px 0; }
+
+/* ---------- Companion picker ---------- */
+.friend {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  background: var(--card); border: 3px solid transparent; border-radius: 22px;
+  padding: 12px; margin: 10px 0; cursor: pointer; font: inherit; color: inherit;
+}
+.friend.selected { border-color: var(--accent); }
+.friend img { width: 90px; height: 90px; object-fit: contain; }
+.friend .placeholder { width: 70px; height: 70px; font-size: 40px; }
+
+/* ---------- Pop-up sheet ---------- */
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(60, 40, 60, 0.35); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-box { background: var(--cream); width: 100%; max-width: 520px; border-radius: 28px 28px 0 0; padding: 22px 18px 30px; }
+.sheet-quote { font-family: "Fraunces", serif; font-style: italic; font-size: 1.2rem; margin: 0 0 6px; }
+
+/* ---------- Breathing ---------- */
+.breath-circle {
+  width: 120px; height: 120px; margin: 16px auto; border-radius: 50%;
+  background: linear-gradient(135deg, #ffd6e0, #d9ccff); display: flex; align-items: center; justify-content: center;
+  color: var(--text); font-weight: 700; transition: transform 4s ease-in-out;
+}
+.breath-circle.big { transform: scale(1.4); }
+
+/* ---------- Bottom bar ---------- */
+.bottom-nav {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: calc(100% - 24px); max-width: 480px; display: flex; z-index: 10;
+  background: rgba(255,255,255,0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: 26px; box-shadow: 0 8px 24px rgba(80, 50, 70, 0.12);
+}
+.bottom-nav button { flex: 1; background: none; border: none; padding: 10px 0; font-size: 1.3rem; cursor: pointer; }
+.bottom-nav span { display: block; font-family: "Quicksand", sans-serif; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.bottom-nav button.active span { color: var(--accent); font-weight: 700; }
+#heavy-note, #low-mood-note { display: none !important; }
